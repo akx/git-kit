@@ -48,9 +48,7 @@ def is_ownable_type(path):
         return False
     if "/migrations/" in path:
         return False
-    if "vendor/" in path:
-        return False
-    return True
+    return "vendor/" not in path
 
 
 def get_path_to_sha_map(commit, *, include_pattern=None):
@@ -85,7 +83,7 @@ def blame_lines(commit, path):
     return dict(lines_by_author)
 
 
-class OwnershipMachine(object):
+class OwnershipMachine:
     def __init__(self):
         self.blob_blame_cache = {}
 
@@ -107,7 +105,7 @@ class OwnershipMachine(object):
             work_item_iterator = click.progressbar(
                 iterable=(pool.imap_unordered(_cached_get_blob_blame, paths.items())),
                 length=len(paths),
-                item_show_func=lambda i: (i[0][0] if i else None),
+                item_show_func=lambda i: i[0][0] if i else None,
             )
             work_item_iterator.is_hidden = not progress
             with work_item_iterator:

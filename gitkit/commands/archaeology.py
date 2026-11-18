@@ -65,6 +65,6 @@ def archaeology(ref1, range=None, ignore_whitespace=False, diff_params=None):
                 best_ref = ref
                 best_score = delta_lines
     print("Best results:")
-    for ref, score in sorted(list(scores.items()), key=lambda pair: pair[1])[:10]:
+    for ref, score in sorted(scores.items(), key=lambda pair: pair[1])[:10]:
         description = get_output(f"git describe --all --always {ref}")
         print(f"{ref:>32}\t{score:5d}\t{description}")

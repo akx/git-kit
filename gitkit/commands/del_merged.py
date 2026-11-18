@@ -1,5 +1,6 @@
-import click
 import subprocess
+
+import click
 
 from gitkit.conf import sacred_branches
 from gitkit.util.refs import get_main_branch

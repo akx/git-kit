@@ -23,9 +23,8 @@ def get_output(command, ignore_errors=False, strip_left=True, strip_right=True):
         output = output.lstrip()
     if strip_right:
         output = output.rstrip()
-    if not ignore_errors:
-        if pipe.returncode != 0:
-            raise subprocess.CalledProcessError(pipe.returncode, pipe.args)
+    if not ignore_errors and pipe.returncode != 0:
+        raise subprocess.CalledProcessError(pipe.returncode, pipe.args)
     try:
         output = output.decode("UTF-8", "replace")
     except UnicodeError:

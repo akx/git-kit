@@ -26,7 +26,6 @@ def go_back():
         prev_branch = branch_match.group(1)
         new_branch = branch_match.group(2)
 
-        if prev_branch != new_branch:
-            if yorn(f"Checkout {prev_branch}?"):
-                run(["git", "checkout", prev_branch])
-                break
+        if prev_branch != new_branch and yorn(f"Checkout {prev_branch}?"):
+            run(["git", "checkout", prev_branch])
+            break

@@ -14,7 +14,7 @@ class AutofixupCommitInfo(
 ):
     @property
     def info(self):
-        return " / ".join((self.author, self.reldate, self.subject))
+        return f"{self.author} / {self.reldate} / {self.subject}"
 
     def __str__(self):
         return self.info
@@ -133,15 +133,14 @@ def _autofixup_get_changed_files() -> tuple[list[str], list[str]]:
             )
         if not unstaged:
             croak("Doesn't look like you have any changes autofixup can deal with.")
-        if len(unstaged) == 1:
-            if yorn(
-                f"There's one unstaged change ({unstaged[0]}) -- "
-                f"would you like to add that and then see if we can autofixup?",
-            ):
-                print("Okay!")
-                run(["git", "add", "--", ":/" + unstaged[0]])
-                if stati[" D"]:
-                    deleted = unstaged
-                else:
-                    changed = unstaged
+        if len(unstaged) == 1 and yorn(
+            f"There's one unstaged change ({unstaged[0]}) -- "
+            f"would you like to add that and then see if we can autofixup?",
+        ):
+            print("Okay!")
+            run(["git", "add", "--", ":/" + unstaged[0]])
+            if stati[" D"]:
+                deleted = unstaged
+            else:
+                changed = unstaged
     return changed, deleted

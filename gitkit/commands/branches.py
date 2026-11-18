@@ -22,9 +22,7 @@ def branches():
         ),
     )
     branch_options = []
-    extant_branches = set(
-        line.strip("* ") for line in get_lines(["git", "branch", "--column=plain"])
-    )
+    extant_branches = {line.strip("* ") for line in get_lines(["git", "branch", "--column=plain"])}
 
     for reflog_entry in reflog_entries[:100]:
         branch_match = re.search("from (.+?) to (.+?)$", reflog_entry)

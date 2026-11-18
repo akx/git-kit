@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: "v0.12.5"
+    rev: "ef6cf06c079dd6b299dfc720b0f14400c9d168e1"  # frozen: v0.17.5
     hooks:
       - id: ruff-check
         args:
