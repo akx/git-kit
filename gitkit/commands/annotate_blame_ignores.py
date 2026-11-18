@@ -32,11 +32,10 @@ def annotate_blame_ignores():
                 current_header.append(line)
                 continue
             if line.isalnum():  # likely a commit hash
+                hash, subj = get_commit_hash_and_subject(line)
+                if hash.startswith(line):  # Expand the presumably short hash to the full hash
+                    line = hash
                 if not current_header:
-                    hash, subj = get_commit_hash_and_subject(line)
-                    if hash.startswith(line):
-                        # Expand the presumably short hash to the full hash
-                        line = hash
                     current_header = ["", f"# {subj}"]
                 out_lines.extend(current_header)
                 current_header.clear()
