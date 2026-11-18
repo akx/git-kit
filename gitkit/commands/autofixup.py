@@ -1,6 +1,5 @@
 from collections import namedtuple
 from functools import reduce
-from typing import List
 
 import click
 
@@ -26,10 +25,13 @@ def autofixup():
     """
     Attempt to figure out a commit to fix up a set of changed files into.
     """
-    changed = _autofixup_get_changed_files()
+    changed, deleted = _autofixup_get_changed_files()
 
     afis_per_filename = [
         {afi.commit: afi for afi in get_file_autofixup_infos(filename)} for filename in changed
+    ] + [
+        {afi.commit: afi for afi in get_deleted_file_autofixup_infos(filename)}
+        for filename in deleted
     ]
 
     # Reduce the list of commit->afi mappings to something that's common to all the changed files
@@ -44,7 +46,7 @@ def autofixup():
 
     if not afis:
         return croak(
-            f"Could not find any single commit that would have touched all of {changed}",
+            f"Could not find any single commit that would have touched all of {changed + deleted}",
         )
 
     for i, log_line in enumerate(afis, 1):
@@ -78,15 +80,14 @@ def autofixup():
     print("No fixup.")
 
 
-def get_file_autofixup_infos(filename: str) -> List[AutofixupCommitInfo]:
+def _get_log_autofixup_infos(filename: str, *extra_args: str) -> list[AutofixupCommitInfo]:
     return [
         AutofixupCommitInfo(*log_line.split(";", 3))
         for log_line in get_lines(
             [
                 "git",
                 "log",
-                "-n",
-                "15",
+                *extra_args,
                 "--format=format:%H;%an;%ar;%s",
                 "--",
                 f":/{filename}",
@@ -95,11 +96,36 @@ def get_file_autofixup_infos(filename: str) -> List[AutofixupCommitInfo]:
     ]
 
 
-def _autofixup_get_changed_files():
+def get_file_autofixup_infos(filename: str) -> list[AutofixupCommitInfo]:
+    return _get_log_autofixup_infos(filename, "-n", "15")
+
+
+def get_deleted_file_autofixup_infos(filename: str) -> list[AutofixupCommitInfo]:
+    # For a deleted file, the only sensible fixup target is the commit that added it.
+    adding = _get_log_autofixup_infos(filename, "-n", "1", "--diff-filter=A")
+    if adding:
+        later = get_output(
+            ["git", "rev-list", "--count", f"{adding[0].commit}..HEAD", "--", f":/{filename}"],
+        )
+        if int(later or 0):
+            click.secho(
+                f"Note: {filename} was modified in {later} commit(s) after being added "
+                f"in {adding[0].commit[:10]}; rebasing the fixup may conflict.",
+                fg="yellow",
+                err=True,
+            )
+    return adding
+
+
+def _autofixup_get_changed_files() -> tuple[list[str], list[str]]:
+    """
+    Return (modified, deleted) lists of staged files (paths relative to repo root).
+    """
     stati = get_git_status(["git", "status", "--porcelain"])
-    changed = stati["M "] or stati["MM"]
-    if not changed:
-        unstaged = stati[" M"]
+    changed = stati["M "] + stati["MM"] + stati["MD"]
+    deleted = stati["D "]
+    if not (changed or deleted):
+        unstaged = stati[" M"] + stati[" D"]
         if len(unstaged) > 1:
             croak(
                 "You haven't staged any changes I can deal with, "
@@ -113,6 +139,9 @@ def _autofixup_get_changed_files():
                 f"would you like to add that and then see if we can autofixup?",
             ):
                 print("Okay!")
-                run(["git", "add", ":/" + unstaged[0]])
-                changed = unstaged
-    return changed
+                run(["git", "add", "--", ":/" + unstaged[0]])
+                if stati[" D"]:
+                    deleted = unstaged
+                else:
+                    changed = unstaged
+    return changed, deleted
