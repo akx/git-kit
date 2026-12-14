@@ -14,6 +14,7 @@ Useful utilities for Git
 | `go-back` | Go back to a previous ref. |
 | `ownership` | Figure out total authorship, line-by-line, of the repository. |
 | `point-here` | Set the given branch refs to point to the current HEAD. |
+| `reauthor` | Set the author and committer of the current branch's commits, keeping their dates. |
 | `reltag` | Create an annotated timestamped release tag. |
 | `vtag` | Create a version commit and release tag. |
 | `what` | What _is_ the current revision anyway? |
