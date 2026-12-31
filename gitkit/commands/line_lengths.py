@@ -1,3 +1,4 @@
+import math
 import statistics
 from collections import defaultdict
 
@@ -63,8 +64,9 @@ def find_optimal_length(line_lengths, target_percentile: float = 95.0):
         return None
 
     line_lengths.sort()
-    index = int((target_percentile / 100) * len(line_lengths))
-    return line_lengths[min(index, len(line_lengths) - 1)]
+    # The minimum number of lines to cover is a one-based rank.
+    rank = math.ceil(target_percentile * len(line_lengths) / 100)
+    return line_lengths[max(1, min(rank, len(line_lengths))) - 1]
 
 
 def print_results(stats, percentiles, optimal_length, target_percentile):
